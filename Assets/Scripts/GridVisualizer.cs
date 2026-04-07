@@ -20,16 +20,21 @@ public class GridVisualizer : MonoBehaviour
     public Color centerColor     = Color.cyan;
     public float gridY           = 0.01f;  // height above ground to avoid z-fighting
 
-    [Header("Pavers")]
-    public GameObject paver;
-    public List<Vector2> paverPositions = new List<Vector2>();
+    [Header("Road Visualization")]
+    public bool showRoadCells = true;
+    public Color roadCellColor = new Color(0f, 0f, 1f, 0.3f);  // transparent blue
+    public Color targetCellColor = new Color(0f, 1f, 1f, 0.6f);  // cyan
+    
+    // Reference to PaverRoadManager (set in inspector or find at runtime)
+    private PaverRoadManager paverRoadManager;
 
     void Start()
     {
-        // Placing all the pavers
-        foreach (Vector2 position in paverPositions)
+        // Find PaverRoadManager in scene
+        paverRoadManager = FindObjectOfType<PaverRoadManager>();
+        if (paverRoadManager == null)
         {
-            Instantiate(paver, new Vector3(position.x * cellSize, 0, position.y * cellSize), Quaternion.identity);
+            Debug.LogWarning("GridVisualizer: PaverRoadManager not found in scene. Road visualization will not work.");
         }
     }
 
@@ -76,5 +81,57 @@ public class GridVisualizer : MonoBehaviour
                 Gizmos.DrawSphere(new Vector3(cx, gridY, cz), 0.02f);
             }
         }
+
+        // Draw road cells if PaverRoadManager is available
+        if (showRoadCells && paverRoadManager != null && Application.isPlaying)
+        {
+            var roadCells = paverRoadManager.GetRoadCells();
+            var placedCells = paverRoadManager.GetPlacedCells();
+            var targetCell = paverRoadManager.GetTargetCell();
+
+            // Draw unplaced road cells
+            Gizmos.color = roadCellColor;
+            foreach (var cell in roadCells)
+            {
+                if (!placedCells.Contains(cell))
+                {
+                    // Use PaverRoadManager's GridToWorld for proper ROS→Unity conversion
+                    Vector3 worldPos = paverRoadManager.GridToWorld(cell.x, cell.y);
+                    DrawCellOutline(worldPos.x, worldPos.z, cellSize);
+                }
+            }
+
+            // Draw target cell (highlight)
+            if (targetCell.HasValue)
+            {
+                Gizmos.color = targetCellColor;
+                // Use PaverRoadManager's GridToWorld for proper ROS→Unity conversion
+                Vector3 worldPos = paverRoadManager.GridToWorld(targetCell.Value.x, targetCell.Value.y);
+                DrawCellFilled(worldPos.x, worldPos.z, cellSize);
+            }
+        }
+    }
+
+    private void DrawCellOutline(float centerX, float centerZ, float size)
+    {
+        float half = size * 0.5f;
+        Vector3 p1 = new Vector3(centerX - half, gridY, centerZ - half);
+        Vector3 p2 = new Vector3(centerX + half, gridY, centerZ - half);
+        Vector3 p3 = new Vector3(centerX + half, gridY, centerZ + half);
+        Vector3 p4 = new Vector3(centerX - half, gridY, centerZ + half);
+        
+        Gizmos.DrawLine(p1, p2);
+        Gizmos.DrawLine(p2, p3);
+        Gizmos.DrawLine(p3, p4);
+        Gizmos.DrawLine(p4, p1);
+    }
+
+    private void DrawCellFilled(float centerX, float centerZ, float size)
+    {
+        float half = size * 0.5f;
+        Vector3 center = new Vector3(centerX, gridY, centerZ);
+        // Draw a filled quad by drawing multiple lines (Gizmos doesn't have DrawQuad)
+        // Draw as cube with very small height
+        Gizmos.DrawCube(center, new Vector3(size, 0.002f, size));
     }
 }

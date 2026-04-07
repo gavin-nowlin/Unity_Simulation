@@ -129,6 +129,8 @@ GameObject:
   m_Component:
   - component: {fileID: 60270846}
   - component: {fileID: 60270845}
+  - component: {fileID: 60270848}
+  - component: {fileID: 60270847}
   m_Layer: 0
   m_Name: GridVisualizer
   m_TagString: Untagged
@@ -153,13 +155,13 @@ MonoBehaviour:
   cellSize: 0.2032
   gridOffset: 5
   showGrid: 1
-  showCellCenters: 1
+  showCellCenters: 0
   gridColor: {r: 1, g: 1, b: 0, a: 0.4}
   centerColor: {r: 0, g: 1, b: 1, a: 1}
   gridY: 0.01
-  paver: {fileID: 7197858212369023820, guid: f244cfbcfde7d4441b2d82d2fb64d6e1, type: 3}
-  paverPositions:
-  - {x: 3, y: 5}
+  showRoadCells: 1
+  roadCellColor: {r: 0, g: 0, b: 1, a: 0.3}
+  targetCellColor: {r: 0, g: 1, b: 1, a: 0.6}
 --- !u!4 &60270846
 Transform:
   m_ObjectHideFlags: 0
@@ -175,6 +177,48 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &60270847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 60270844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1536ff98a94e944a9a688abf372d745b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JimmyPaverAnimator
+  jimmyGameObject: {fileID: 185451035}
+  paverHoldPoint: {fileID: 658461361}
+  pickupProximityThreshold: 0.3
+  logActions: 1
+  holdOffset: {x: 0, y: 0.2, z: 1.25}
+--- !u!114 &60270848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 60270844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b11f44f8a9044aa491ce5c475f4e57a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PaverRoadManager
+  gridWidth: 50
+  gridHeight: 50
+  cellSize: 0.2032
+  gridOffset: 5
+  paverPrefab: {fileID: 7197858212369023820, guid: f244cfbcfde7d4441b2d82d2fb64d6e1, type: 3}
+  paverSpawnHeight: 0.1
+  paverLocationsTopic: /jimmy/paver_locations
+  roadSpecTopic: /jimmy/road_spec
+  currentStateTopic: /jimmy/current_state
+  paverStatesTopic: /jimmy/paver_states
+  targetCellTopic: /jimmy/target_cell
+  odomTopic: /odom
+  logMessages: 1
 --- !u!1 &170861209
 GameObject:
   m_ObjectHideFlags: 0
@@ -389,7 +433,7 @@ Transform:
   m_GameObject: {fileID: 185451035}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.25, z: 0}
+  m_LocalPosition: {x: 0, y: 0.15, z: 0}
   m_LocalScale: {x: 0.2, y: 0.2, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -398,6 +442,7 @@ Transform:
   - {fileID: 1605447314}
   - {fileID: 1704812593}
   - {fileID: 1066118144}
+  - {fileID: 658461361}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &185451037
@@ -576,7 +621,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7acef0b79454c9b4dae3f8139bc4ba77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Robotics.ROSTCPConnector::Unity.Robotics.ROSTCPConnector.ROSConnection
-  m_RosIPAddress: 172.20.10.9
+  m_RosIPAddress: 172.20.10.11
   m_RosPort: 10000
   m_ConnectOnStart: 1
   m_KeepaliveTime: 1
@@ -819,6 +864,37 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &658461360
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 658461361}
+  m_Layer: 0
+  m_Name: PaverHoldPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &658461361
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 658461360}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.1, z: 1.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 185451036}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &748324255
 GameObject:
   m_ObjectHideFlags: 0
@@ -974,13 +1050,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1066118143}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.9063079, z: -0.42261827, w: 0}
-  m_LocalPosition: {x: 0, y: 3, z: 2.5}
+  m_LocalRotation: {x: 0.42261827, y: 0, z: 0, w: 0.9063079}
+  m_LocalPosition: {x: 0, y: 3, z: -2.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 185451036}
-  m_LocalEulerAnglesHint: {x: 50, y: 180, z: 0}
+  m_LocalEulerAnglesHint: {x: 50, y: 0, z: 0}
 --- !u!114 &1066118145
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1372,7 +1448,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 1, z: 2}
+  m_LocalScale: {x: 4, y: 1, z: 4}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}

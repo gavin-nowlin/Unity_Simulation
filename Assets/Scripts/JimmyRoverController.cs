@@ -66,7 +66,7 @@ public class JimmyRoverController : MonoBehaviour
     void ReceiveTwist(TwistMsg twistMsg)
     {
         // Extract linear and angular velocities
-        float linearVelocity = (float)twistMsg.linear.x;  // Forward/backward (m/s)
+        float linearVelocity = -(float)twistMsg.linear.x;  // Forward/backward (m/s)
         float angularVelocity = (float)twistMsg.angular.z;  // Rotation (rad/s)
         
         // Calculate individual wheel velocities using differential drive equations
